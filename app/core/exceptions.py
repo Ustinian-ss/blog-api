@@ -17,8 +17,10 @@ class NotFoundException(BlogException):
 
 class UnauthorizedException(BlogException):
     """Authentication required or failed."""
-    def __init__(self, detail: str = "Not authenticated"):
+    def __init__(self, detail: str = "Not authenticated", headers: dict | None = None):
         super().__init__(detail=detail, status_code=status.HTTP_401_UNAUTHORIZED)
+        if headers:
+            self.headers = dict(headers)
 
 
 class ForbiddenException(BlogException):

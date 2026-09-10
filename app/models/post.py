@@ -33,5 +33,10 @@ class Post(TimestampMixin, Base):
     tags = relationship("Tag", secondary="post_tags", back_populates="posts")
     comments = relationship("Comment", back_populates="post", cascade="all, delete-orphan")
 
+    @property
+    def comment_count(self) -> int:
+        """已批准的评论数（供序列化使用）。"""
+        return len([c for c in self.comments if c.is_approved])
+
     def __repr__(self):
         return f"<Post {self.title}>"

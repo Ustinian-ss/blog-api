@@ -34,7 +34,11 @@ class CommentService:
         return self.repo.approve_comment(comment_id)
 
     def delete_comment(self, comment_id: int, user_id: int, is_admin: bool = False) -> None:
-        """Delete a comment."""
+        """Delete a comment.
+
+        权限校验（管理员/评论作者/文章作者）由路由层完成；
+        本方法仅保留兜底校验：管理员或评论作者。
+        """
         comment = self.get_by_id(comment_id)
         if not is_admin and comment.user_id != user_id:
             raise ForbiddenException("You can only delete your own comments")

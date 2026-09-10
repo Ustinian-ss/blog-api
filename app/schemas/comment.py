@@ -18,10 +18,10 @@ class CommentCreate(CommentBase):
 
 
 class CommentOut(CommentBase):
+    """公开输出：不包含评论者邮箱（author_email 仅入库用于管理端联络）。"""
     id: int
     is_approved: bool
     author_name: Optional[str] = None
-    author_email: Optional[str] = None
     user_id: Optional[int] = None
     created_at: datetime
     updated_at: Optional[datetime] = None

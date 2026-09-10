@@ -6,7 +6,7 @@ from sqlalchemy.orm import Session
 from app.dependencies import get_db
 from app.schemas.tag import TagCreate, TagOut
 from app.services.tag_service import TagService
-from app.core.security import get_current_user
+from app.core.security import require_admin
 from app.models.user import User
 
 router = APIRouter()
@@ -15,10 +15,10 @@ router = APIRouter()
 @router.post("/", response_model=TagOut, status_code=201)
 def create_tag(
     tag_in: TagCreate,
-    current_user: User = Depends(get_current_user),
+    admin: User = Depends(require_admin),
     db: Session = Depends(get_db),
 ):
-    """Create a new tag (authenticated)."""
+    """Create a new tag (admin only)."""
     service = TagService(db)
     return service.create_tag(tag_in)
 
@@ -41,10 +41,10 @@ def get_tag(tag_id: int, db: Session = Depends(get_db)):
 def update_tag(
     tag_id: int,
     tag_in: TagCreate,
-    current_user: User = Depends(get_current_user),
+    admin: User = Depends(require_admin),
     db: Session = Depends(get_db),
 ):
-    """Update a tag (authenticated)."""
+    """Update a tag (admin only)."""
     service = TagService(db)
     return service.update_tag(tag_id, tag_in)
 
@@ -52,9 +52,9 @@ def update_tag(
 @router.delete("/{tag_id}", status_code=204)
 def delete_tag(
     tag_id: int,
-    current_user: User = Depends(get_current_user),
+    admin: User = Depends(require_admin),
     db: Session = Depends(get_db),
 ):
-    """Delete a tag (authenticated)."""
+    """Delete a tag (admin only)."""
     service = TagService(db)
     service.delete_tag(tag_id)

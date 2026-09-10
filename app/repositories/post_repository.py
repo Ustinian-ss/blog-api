@@ -3,7 +3,7 @@
 from typing import Optional
 
 from sqlalchemy import desc
-from sqlalchemy.orm import Session
+from sqlalchemy.orm import Session, joinedload, selectinload
 
 from app.models.post import Post
 from app.models.tag import Tag
@@ -32,8 +32,21 @@ class PostRepository:
         return post
 
     def get_post_by_id(self, post_id: int) -> Post:
-        """Get a post by ID."""
-        return self.db.query(Post).filter(Post.id == post_id).first()
+        """Get a post by ID (with author/category/tags eager-loaded)."""
+        return (
+            self.db.query(Post)
+            .options(
+                joinedload(Post.author),
+                joinedload(Post.category),
+                selectinload(Post.tags),
+            )
+            .filter(Post.id == post_id)
+            .first()
+        )
+
+    def get_post_by_slug(self, slug: str) -> Optional[Post]:
+        """Get a post by slug."""
+        return self.db.query(Post).filter(Post.slug == slug).first()
 
     def get_posts_paginated(
         self,
@@ -42,9 +55,17 @@ class PostRepository:
         category_id: Optional[int] = None,
         tag_id: Optional[int] = None,
         status: Optional[str] = None,
+        author_id: Optional[int] = None,
     ) -> tuple[list[Post], int]:
-        """Get paginated posts with optional filters."""
-        query = self.db.query(Post)
+        """Get paginated posts with optional filters.
+
+        eager loading 避免 PostOut 序列化 author/category/tags 时的 N+1 查询。
+        """
+        query = self.db.query(Post).options(
+            joinedload(Post.author),
+            joinedload(Post.category),
+            selectinload(Post.tags),
+        )
 
         if category_id:
             query = query.filter(Post.category_id == category_id)
@@ -52,6 +73,8 @@ class PostRepository:
             query = query.join(Post.tags).filter(Tag.id == tag_id)
         if status:
             query = query.filter(Post.status == status)
+        if author_id is not None:
+            query = query.filter(Post.user_id == author_id)
 
         total = query.count()
         posts = (

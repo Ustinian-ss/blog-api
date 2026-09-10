@@ -32,17 +32,21 @@ class UserRepository:
         return self.db.query(User).filter(User.username == username).first()
 
     def update_user(self, user_id: int, user: UserUpdate) -> User:
-        """Update a user."""
+        """Update a user profile.
+
+        只更新 UserUpdate 实际携带的字段（exclude_unset 语义）；
+        值为 None 或空串表示"清空该字段"，显式支持（修复原实现访问
+        schema 上不存在的 email/username 属性导致 PUT /users/me 必然 500）。
+        """
         db_user = self.get_user_by_id(user_id)
-        if db_user:
-            db_user.email = user.email if user.email else db_user.email
-            db_user.username = user.username if user.username else db_user.username
-            db_user.display_name = user.display_name if user.display_name else db_user.display_name
-            db_user.bio = user.bio if user.bio else db_user.bio
-            db_user.avatar_url = user.avatar_url if user.avatar_url else db_user.avatar_url
-            self.db.commit()
-            return db_user
-        return None
+        if not db_user:
+            return None
+        updates = user.model_dump(exclude_unset=True)
+        for field, value in updates.items():
+            if hasattr(db_user, field):
+                setattr(db_user, field, value)
+        self.db.commit()
+        return db_user
 
     def get_all_users(self) -> list[User]:
         """Get all users."""

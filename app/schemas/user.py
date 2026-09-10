@@ -28,7 +28,22 @@ class UserLogin(BaseModel):
     password: str
 
 
+class UserPublic(BaseModel):
+    """对外公开的用户信息（不含 email / last_login 等隐私字段）。"""
+    id: int
+    username: str
+    display_name: Optional[str] = None
+    bio: Optional[str] = None
+    avatar_url: Optional[str] = None
+    role: str
+    created_at: datetime
+
+    class Config:
+        from_attributes = True
+
+
 class UserOut(UserBase):
+    """本人/管理员可见的完整信息。"""
     id: int
     role: str
     is_active: bool

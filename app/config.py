@@ -1,8 +1,12 @@
 """Application configuration via pydantic-settings."""
 
 from typing import List
+
+from pydantic import model_validator
 from pydantic_settings import BaseSettings
 from functools import lru_cache
+
+DEFAULT_SECRET_KEY = "change-me-in-production"
 
 
 class Settings(BaseSettings):
@@ -16,7 +20,7 @@ class Settings(BaseSettings):
     DATABASE_URL: str = "sqlite:///./blog.db"
 
     # JWT
-    SECRET_KEY: str = "change-me-in-production"
+    SECRET_KEY: str = DEFAULT_SECRET_KEY
     ALGORITHM: str = "HS256"
     ACCESS_TOKEN_EXPIRE_MINUTES: int = 15
     REFRESH_TOKEN_EXPIRE_DAYS: int = 7
@@ -31,6 +35,16 @@ class Settings(BaseSettings):
 
     # CORS
     CORS_ORIGINS: str = '["http://localhost:3000","http://localhost:8000"]'
+
+    @model_validator(mode="after")
+    def _check_secret_key(self) -> "Settings":
+        """生产环境（DEBUG=False）使用默认 SECRET_KEY 时 fail-fast。"""
+        if not self.DEBUG and self.SECRET_KEY == DEFAULT_SECRET_KEY:
+            raise ValueError(
+                "DEBUG=False 时必须通过环境变量/.env 设置非默认的 SECRET_KEY，"
+                "否则任何人都能伪造 JWT。"
+            )
+        return self
 
     @property
     def cors_origins_list(self) -> List[str]:

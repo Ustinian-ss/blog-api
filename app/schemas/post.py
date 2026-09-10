@@ -7,7 +7,7 @@ from pydantic import BaseModel, Field
 
 from app.schemas.tag import TagOut
 from app.schemas.category import CategoryOut
-from app.schemas.user import UserOut
+from app.schemas.user import UserPublic
 
 
 class PostBase(BaseModel):
@@ -46,7 +46,7 @@ class PostOut(PostBase):
     published_at: Optional[datetime] = None
     created_at: datetime
     updated_at: Optional[datetime] = None
-    author: UserOut
+    author: UserPublic
     category: Optional[CategoryOut] = None
     tags: List[TagOut] = []
     comment_count: int = 0

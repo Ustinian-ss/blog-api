@@ -36,17 +36,15 @@ class CategoryRepository:
         return self.db.query(Category).order_by(Category.order).all()
 
     def update_category(self, category_id: int, category: CategoryUpdate) -> Category:
-        """Update a category."""
+        """Update a category（exclude_unset 语义，order=0/空描述均可生效）。"""
         db_category = self.get_category_by_id(category_id)
-        if db_category:
-            db_category.name = category.name if category.name else db_category.name
-            db_category.slug = category.slug if category.slug else db_category.slug
-            db_category.description = category.description if category.description else db_category.description
-            db_category.parent_id = category.parent_id if category.parent_id else db_category.parent_id
-            db_category.order = category.order if category.order else db_category.order
-            self.db.commit()
-            return db_category
-        return None
+        if not db_category:
+            return None
+        updates = category.model_dump(exclude_unset=True)
+        for field, value in updates.items():
+            setattr(db_category, field, value)
+        self.db.commit()
+        return db_category
 
     def delete_category(self, category_id: int) -> None:
         """Delete a category."""

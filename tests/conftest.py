@@ -4,6 +4,7 @@ import pytest
 from fastapi.testclient import TestClient
 from sqlalchemy import create_engine
 from sqlalchemy.orm import sessionmaker
+from sqlalchemy.pool import StaticPool
 
 from app.main import app
 from app.dependencies import get_db
@@ -11,9 +12,13 @@ from app.models.base import Base
 from app.models.user import User
 from app.core.security import get_password_hash, create_access_token
 
-# Use in-memory SQLite for tests
-TEST_DATABASE_URL = "sqlite:///./test_blog.db"
-engine = create_engine(TEST_DATABASE_URL, connect_args={"check_same_thread": False})
+# 真正的 in-memory SQLite（StaticPool 共享单连接，避免每线程各建一个空库）
+TEST_DATABASE_URL = "sqlite://"
+engine = create_engine(
+    TEST_DATABASE_URL,
+    connect_args={"check_same_thread": False},
+    poolclass=StaticPool,
+)
 TestingSessionLocal = sessionmaker(autocommit=False, autoflush=False, bind=engine)
 
 

@@ -16,7 +16,8 @@ class Category(TimestampMixin, Base):
     order: Mapped[int] = mapped_column(Integer, default=0, nullable=False)
 
     # Self-referential relationship for nested categories
-    children = relationship("Category", backref="parent", remote_side="Category.id")
+    # remote_side 必须在父端（many-to-one）：parent 是标量，children 是子分类列表
+    parent = relationship("Category", remote_side="Category.id", backref="children")
     posts = relationship("Post", back_populates="category")
 
     def __repr__(self):

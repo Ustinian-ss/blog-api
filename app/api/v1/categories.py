@@ -6,7 +6,7 @@ from sqlalchemy.orm import Session
 from app.dependencies import get_db
 from app.schemas.category import CategoryCreate, CategoryUpdate, CategoryOut
 from app.services.category_service import CategoryService
-from app.core.security import get_current_user
+from app.core.security import get_current_user, require_admin
 from app.models.user import User
 
 router = APIRouter()
@@ -15,10 +15,10 @@ router = APIRouter()
 @router.post("/", response_model=CategoryOut, status_code=201)
 def create_category(
     category_in: CategoryCreate,
-    current_user: User = Depends(get_current_user),
+    admin: User = Depends(require_admin),
     db: Session = Depends(get_db),
 ):
-    """Create a new category (authenticated)."""
+    """Create a new category (admin only) —— 全站元数据不允许任意注册用户管理。"""
     service = CategoryService(db)
     return service.create_category(category_in)
 
@@ -41,10 +41,10 @@ def get_category(category_id: int, db: Session = Depends(get_db)):
 def update_category(
     category_id: int,
     category_in: CategoryUpdate,
-    current_user: User = Depends(get_current_user),
+    admin: User = Depends(require_admin),
     db: Session = Depends(get_db),
 ):
-    """Update a category (authenticated)."""
+    """Update a category (admin only)."""
     service = CategoryService(db)
     return service.update_category(category_id, category_in)
 
@@ -52,9 +52,9 @@ def update_category(
 @router.delete("/{category_id}", status_code=204)
 def delete_category(
     category_id: int,
-    current_user: User = Depends(get_current_user),
+    admin: User = Depends(require_admin),
     db: Session = Depends(get_db),
 ):
-    """Delete a category (authenticated)."""
+    """Delete a category (admin only)."""
     service = CategoryService(db)
     service.delete_category(category_id)

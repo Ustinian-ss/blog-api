@@ -27,6 +27,11 @@ class Tag(TimestampMixin, Base):
     # Many-to-many with Post
     posts = relationship("Post", secondary=post_tags, back_populates="tags")
 
+    @property
+    def post_count(self) -> int:
+        """已发布文章数（供序列化使用）。"""
+        return len([p for p in self.posts if p.status == "published"])
+
     def __repr__(self):
         return f"<Tag {self.name}>"
 

@@ -5,8 +5,7 @@ import sys
 import time
 
 BASE = "http://127.0.0.1:8000"
-client = httpx.Client(verify=False)
-client.proxies = {}
+client = httpx.Client()
 
 def test():
     # 1. Health check

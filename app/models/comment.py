@@ -22,7 +22,8 @@ class Comment(TimestampMixin, Base):
     # Relationships
     post = relationship("Post", back_populates="comments")
     author = relationship("User", back_populates="comments")
-    replies = relationship("Comment", backref="parent", remote_side="Comment.id")
+    # remote_side 必须在父端（many-to-one）：parent 是标量，replies 是子评论列表
+    parent = relationship("Comment", remote_side="Comment.id", backref="replies")
 
     def __repr__(self):
         return f"<Comment {self.id} on Post {self.post_id}>"
